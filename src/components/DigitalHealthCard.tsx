@@ -10,6 +10,7 @@ import {
 import { CardFormData } from '../types';
 import { CompanyLogo } from './CompanyLogo';
 import { OfficialCompanyCard } from './OfficialCompanyCard';
+import { printOfficialCard } from '../utils/printCard';
 
 interface DigitalHealthCardProps {
   onCardGenerated?: (newCardNumber: string, customData?: any) => void;
@@ -67,7 +68,7 @@ export const DigitalHealthCard: React.FC<DigitalHealthCardProps> = ({
   };
 
   const handlePrint = () => {
-    window.print();
+    printOfficialCard('printable-card');
   };
 
   const handleCopyCardNumber = () => {

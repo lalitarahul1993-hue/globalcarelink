@@ -1,25 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  CheckCircle2, 
-  CreditCard, 
-  PhoneCall, 
-  ShieldCheck, 
-  AlertTriangle, 
-  Calendar, 
-  User, 
-  Printer, 
-  Clock, 
-  Sparkles,
+import {
+  X,
+  CheckCircle2,
+  CreditCard,
+  PhoneCall,
+  ShieldCheck,
+  User,
+  Printer,
   Upload,
   Plus,
   Trash2,
   Lock,
   FileText,
-  MapPin,
   Building,
   HeartPulse,
-  IdCard,
   QrCode,
   Tag
 } from 'lucide-react';
@@ -28,6 +22,7 @@ import { COMPANY_CREDENTIALS } from '../data/servicesData';
 import { CompanyLogo } from './CompanyLogo';
 import { OfficialCompanyCard } from './OfficialCompanyCard';
 import { saveSubmission, getStoredAgents } from '../utils/storage';
+import { printOfficialCard } from '../utils/printCard';
 
 interface PatientSurveyFormModalProps {
   isOpen: boolean;
@@ -41,9 +36,9 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
   onSuccess
 }) => {
   const [currentStep, setCurrentStep] = useState<'survey' | 'payment' | 'issued'>('survey');
-  const [surveyTab, setSurveyTab] = useState<number>(1); // 1 to 6 tabs for easier navigation
+  const [surveyTab, setSurveyTab] = useState<number>(1);
+  const [declarationError, setDeclarationError] = useState('');
 
-  // Form State initialized with realistic defaults matching PDF
   const [formData, setFormData] = useState<PatientSurveyFormData>({
     fullName: '',
     contactNo: '',
@@ -60,7 +55,6 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
     photoUrl: null,
     referredByAgentId: '',
 
-    // Section 2
     gallbladderStones: false,
     kidneyStones: false,
     hernia: false,
@@ -69,31 +63,26 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
     otherCriticalIllness: false,
     specificIllnessDetails: '',
 
-    // Section 3: Up to 5 Hospitals
     preferredHospitals: [
       { id: 1, hospitalName: '', location: '' },
       { id: 2, hospitalName: '', location: '' },
       { id: 3, hospitalName: '', location: '' }
     ],
 
-    // Section 4: Insurance
     insuranceType: 'cash',
     companyTpa: '',
     ayushmanCardNo: '',
 
-    // Section 5: Emergency Contacts (Up to 5)
     emergencyContacts: [
       { sNo: 1, name: '', contactNo: '', relationship: '', remarksVehicle: '' },
       { sNo: 2, name: '', contactNo: '', relationship: '', remarksVehicle: '' }
     ],
 
-    // Section 6: Legal Declaration
     declarationAgreed: false,
     declarationDate: new Date().toLocaleDateString('en-GB'),
     declarationPlace: 'Delhi',
     signatureName: '',
 
-    // Payment Info
     paymentMethod: 'UPI',
     amount: 599
   });
@@ -136,7 +125,6 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Handlers for dynamic array fields
   const handleHospitalChange = (index: number, field: keyof PreferredHospitalItem, value: string) => {
     const updated = [...formData.preferredHospitals];
     updated[index] = { ...updated[index], [field]: value };
@@ -201,10 +189,10 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
   const handleSurveySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.declarationAgreed) {
-      alert('कृपया वैधानिक घोषणा (Declaration) पर सहमति प्रदान करें।');
+      setDeclarationError('Please read and accept the Legal Declaration before proceeding.');
       return;
     }
-    // Advance to Payment Step
+    setDeclarationError('');
     setCurrentStep('payment');
   };
 
@@ -249,65 +237,64 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
         submittedAt: new Date().toISOString()
       };
 
-      // Save to localStorage & notify system
       saveSubmission(newMember);
 
       setIssuedMember(newMember);
       onSuccess(newMember);
       setDemoPaymentProcessing(false);
       setCurrentStep('issued');
-    }, 1200);
+    }, 900);
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-      <div className={`bg-white rounded-3xl ${currentStep === 'survey' ? 'max-w-4xl' : currentStep === 'payment' ? 'max-w-xl' : 'max-w-4xl'} w-full max-h-[92vh] flex flex-col shadow-2xl relative border border-slate-200 animate-in fade-in zoom-in-95 duration-200 transition-all`}>
-        
+    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div className={`bg-[#07111e] rounded-3xl ${currentStep === 'payment' ? 'max-w-xl' : 'max-w-4xl'} w-full max-h-[92vh] flex flex-col shadow-2xl relative border border-sky-400/35 text-slate-100 transition-all overflow-hidden`}>
+
         {/* Modal Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 text-slate-400 hover:text-slate-800 p-2 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 z-20 text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
           aria-label="Close modal"
         >
           <X className="w-6 h-6" />
         </button>
 
-        {/* ================= STEP 1: COMPREHENSIVE PATIENT ASSISTANCE & HEALTH SURVEY FORM ================= */}
+        {/* ================= STEP 1: PATIENT ASSISTANCE & HEALTH SURVEY FORM ================= */}
         {currentStep === 'survey' && (
           <div className="flex flex-col h-full overflow-hidden">
-            
-            {/* Form Top Header (Exact Copy of Official PDF Header) */}
-            <div className="bg-gradient-to-r from-[#071933] via-[#0d274c] to-[#071933] text-white p-4 sm:p-6 rounded-t-3xl border-b border-amber-400/50 shrink-0">
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+
+            {/* Form Top Header */}
+            <div className="bg-[#050d1a] text-white p-4 sm:p-6 border-b border-sky-400/30 shrink-0">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left pr-8">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-[#061833] border border-amber-400/60 p-1 flex items-center justify-center shrink-0">
-                    <CompanyLogo className="w-10 h-10" withGlow />
+                  <div className="w-12 h-12 rounded-full bg-white p-0.5 border border-sky-400/60 flex items-center justify-center shrink-0">
+                    <CompanyLogo className="w-full h-full" />
                   </div>
                   <div>
                     <h2 className="text-base sm:text-lg font-black tracking-wider uppercase text-white font-display">
                       GLOBAL CARE LINK SERVICES LLP
                     </h2>
-                    <p className="text-xs sm:text-sm font-bold text-amber-300 tracking-wide">
-                      PATIENT ASSISTANCE & HEALTH SURVEY FORM / रोगी सहायता एवं स्वास्थ्य सर्वेक्षण प्रपत्र
+                    <p className="text-xs sm:text-sm font-bold text-sky-300 tracking-wide">
+                      PATIENT ASSISTANCE &amp; HEALTH SURVEY FORM
                     </p>
                   </div>
                 </div>
 
                 <div className="text-right hidden md:block text-[11px] font-mono text-slate-300">
-                  <p><strong className="text-amber-400">LLPIN:</strong> {COMPANY_CREDENTIALS.llpin}</p>
-                  <p><strong className="text-amber-400">PAN:</strong> {COMPANY_CREDENTIALS.pan} | <strong className="text-amber-400">TAN:</strong> {COMPANY_CREDENTIALS.tan}</p>
+                  <p><strong className="text-sky-400">LLPIN:</strong> {COMPANY_CREDENTIALS.llpin}</p>
+                  <p><strong className="text-sky-400">PAN:</strong> {COMPANY_CREDENTIALS.pan} | <strong className="text-sky-400">TAN:</strong> {COMPANY_CREDENTIALS.tan}</p>
                 </div>
               </div>
 
               {/* Progress Steps / Tabs */}
-              <div className="flex items-center justify-between gap-1 mt-4 pt-3 border-t border-slate-700/80 overflow-x-auto text-[11px] font-semibold">
+              <div className="flex items-center justify-between gap-1.5 mt-4 pt-3 border-t border-sky-400/20 overflow-x-auto text-[11px] font-semibold">
                 {[
-                  { id: 1, label: '1. रोगी विवरण (Patient Profile)' },
-                  { id: 2, label: '2. स्वास्थ्य सर्वेक्षण (Medical)' },
-                  { id: 3, label: '3. अस्पताल (Hospitals)' },
-                  { id: 4, label: '4. बीमा (Insurance)' },
-                  { id: 5, label: '5. आपातकालीन संपर्क (Contacts)' },
-                  { id: 6, label: '6. घोषणा (Declaration)' }
+                  { id: 1, label: '1. Patient Profile' },
+                  { id: 2, label: '2. Medical Survey' },
+                  { id: 3, label: '3. Preferred Hospitals' },
+                  { id: 4, label: '4. Health Insurance' },
+                  { id: 5, label: '5. Emergency Contacts' },
+                  { id: 6, label: '6. Legal Declaration' }
                 ].map(t => (
                   <button
                     key={t.id}
@@ -315,8 +302,8 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                     onClick={() => setSurveyTab(t.id)}
                     className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all cursor-pointer ${
                       surveyTab === t.id
-                        ? 'bg-amber-400 text-slate-950 font-bold shadow-xs'
-                        : 'bg-slate-800/80 text-slate-300 hover:text-white'
+                        ? 'bg-sky-400 text-[#03070e] font-extrabold shadow-xs'
+                        : 'bg-[#0b192e] text-slate-300 hover:text-white border border-sky-400/20'
                     }`}
                   >
                     {t.label}
@@ -326,23 +313,23 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
             </div>
 
             {/* Scrollable Form Body */}
-            <form onSubmit={handleSurveySubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-xs sm:text-sm">
+            <form onSubmit={handleSurveySubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-xs sm:text-sm bg-[#050b14]">
 
               {/* ----------------- SECTION 1: PATIENT PROFILE ----------------- */}
               {surveyTab === 1 && (
-                <div className="space-y-4 animate-in fade-in duration-200">
-                  <div className="bg-slate-100 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <span className="font-extrabold text-slate-900 uppercase text-xs sm:text-sm flex items-center gap-2">
-                      <User className="w-4 h-4 text-amber-600" />
-                      <span>1. PATIENT PROFILE / रोगी का व्यक्तिगत विवरण</span>
+                <div className="space-y-4">
+                  <div className="bg-[#091526] p-3 rounded-xl border border-sky-400/25 flex items-center justify-between">
+                    <span className="font-extrabold text-white uppercase text-xs sm:text-sm flex items-center gap-2">
+                      <User className="w-4 h-4 text-sky-400" />
+                      <span>1. PATIENT PROFILE</span>
                     </span>
-                    <span className="text-[11px] text-slate-500 font-medium">Page 1 of Survey</span>
+                    <span className="text-[11px] text-sky-300 font-medium">Page 1 of Survey</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Full Name (पूरा नाम) *
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Full Name *
                       </label>
                       <input
                         type="text"
@@ -350,13 +337,13 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                         value={formData.fullName}
                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                         placeholder="e.g. Rahul Sharma"
-                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 focus:outline-none"
+                        className="w-full px-3.5 py-2.5 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white placeholder-slate-500 focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Contact No. (मोबाइल) *
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Contact Number *
                       </label>
                       <input
                         type="tel"
@@ -364,17 +351,17 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                         value={formData.contactNo}
                         onChange={(e) => setFormData({ ...formData, contactNo: e.target.value })}
                         placeholder="+91 72908 XXXXX"
-                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 font-mono focus:outline-none"
+                        className="w-full px-3.5 py-2.5 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white placeholder-slate-500 font-mono focus:outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Gender (लिंग) *
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Gender *
                       </label>
-                      <div className="flex items-center gap-3 mt-1">
+                      <div className="flex items-center gap-3 mt-2">
                         {['Male', 'Female', 'Other'].map((g) => (
                           <label key={g} className="flex items-center gap-1.5 cursor-pointer">
                             <input
@@ -383,37 +370,35 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                               value={g}
                               checked={formData.gender === g}
                               onChange={() => setFormData({ ...formData, gender: g as 'Male' | 'Female' | 'Other' })}
-                              className="text-amber-500 focus:ring-amber-500"
+                              className="accent-sky-400"
                             />
-                            <span className="text-xs text-slate-700 font-medium">
-                              {g === 'Male' ? 'Male (पुरुष)' : g === 'Female' ? 'Female (महिला)' : 'Other'}
-                            </span>
+                            <span className="text-xs text-slate-200 font-medium">{g}</span>
                           </label>
                         ))}
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Date of Birth (जन्म तिथि) *
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Date of Birth *
                       </label>
                       <input
                         type="date"
                         required
                         value={formData.dob}
                         onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
-                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 focus:outline-none"
+                        className="w-full px-3.5 py-2 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Blood Group (रक्त समूह) *
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Blood Group *
                       </label>
                       <select
                         value={formData.bloodGroup}
                         onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
-                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 font-mono focus:outline-none"
+                        className="w-full px-3.5 py-2 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white font-mono focus:outline-none"
                       >
                         {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(bg => (
                           <option key={bg} value={bg}>{bg}</option>
@@ -423,36 +408,36 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-slate-700 font-bold mb-1 text-xs">
-                      Father&apos;s / Husband&apos;s Name (पिता या पति का नाम) *
+                    <label className="block text-sky-200 font-bold mb-1 text-xs">
+                      Father&apos;s / Husband&apos;s Name *
                     </label>
                     <input
                       type="text"
                       required
                       value={formData.fatherOrHusbandName}
                       onChange={(e) => setFormData({ ...formData, fatherOrHusbandName: e.target.value })}
-                      placeholder="e.g. Shri Ramesh Sharma"
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 focus:outline-none"
+                      placeholder="e.g. Mr. Ramesh Sharma"
+                      className="w-full px-3.5 py-2.5 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white placeholder-slate-500 focus:outline-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="sm:col-span-2">
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Current Address (वर्तमान पता) *
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Current Address *
                       </label>
                       <input
                         type="text"
                         required
                         value={formData.currentAddress}
                         onChange={(e) => setFormData({ ...formData, currentAddress: e.target.value })}
-                        placeholder="House / Gali / Colony, Harsh Vihar, Delhi"
-                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 focus:outline-none"
+                        placeholder="House / Street / Colony, Harsh Vihar, Delhi"
+                        className="w-full px-3.5 py-2.5 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white placeholder-slate-500 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Pin Code (पिन कोड) *
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Pin Code *
                       </label>
                       <input
                         type="text"
@@ -461,15 +446,15 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                         onChange={(e) => setFormData({ ...formData, pinCode: e.target.value })}
                         placeholder="110093"
                         maxLength={6}
-                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 font-mono focus:outline-none"
+                        className="w-full px-3.5 py-2.5 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white placeholder-slate-500 font-mono focus:outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Aadhaar No. (आधार संख्या) *
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Aadhaar Number *
                       </label>
                       <input
                         type="text"
@@ -477,105 +462,105 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                         value={formData.aadhaarNo}
                         onChange={(e) => setFormData({ ...formData, aadhaarNo: e.target.value })}
                         placeholder="XXXX XXXX XXXX"
-                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 font-mono focus:outline-none"
+                        className="w-full px-3.5 py-2 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white placeholder-slate-500 font-mono focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Height (लंबाई)
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Height
                       </label>
                       <input
                         type="text"
                         value={formData.height}
                         onChange={(e) => setFormData({ ...formData, height: e.target.value })}
                         placeholder="e.g. 5'8'' or 172 cm"
-                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 focus:outline-none"
+                        className="w-full px-3.5 py-2 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white placeholder-slate-500 focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Weight (वजन)
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Weight
                       </label>
                       <input
                         type="text"
                         value={formData.weight}
                         onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
                         placeholder="e.g. 70 kg"
-                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 focus:outline-none"
+                        className="w-full px-3.5 py-2 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white placeholder-slate-500 focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">
-                        Occupation (व्यवसाय)
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">
+                        Occupation
                       </label>
                       <input
                         type="text"
                         value={formData.occupation}
                         onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
                         placeholder="e.g. Business / Service"
-                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 focus:outline-none"
+                        className="w-full px-3.5 py-2 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white placeholder-slate-500 focus:outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Photo Upload Area */}
-                  <div className="p-3.5 bg-amber-50/70 rounded-2xl border border-amber-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="p-3.5 bg-[#091526] rounded-2xl border border-sky-400/30 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-14 h-16 rounded border-2 border-dashed border-amber-400 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                      <div className="w-14 h-16 rounded border-2 border-dashed border-sky-400/60 bg-[#040a14] flex items-center justify-center overflow-hidden shrink-0">
                         {formData.photoUrl ? (
                           <img src={formData.photoUrl} alt="Cardholder" className="w-full h-full object-cover" />
                         ) : (
                           <div className="text-center p-1">
-                            <Upload className="w-4 h-4 text-amber-600 mx-auto" />
+                            <Upload className="w-4 h-4 text-sky-400 mx-auto" />
                             <span className="text-[8px] text-slate-400 block font-mono">35x40mm</span>
                           </div>
                         )}
                       </div>
                       <div>
-                        <span className="text-xs font-bold text-slate-900 block">
-                          Card Photo (35x40 mm) / फोटो
+                        <span className="text-xs font-bold text-white block">
+                          Card Photo (35x40 mm)
                         </span>
-                        <span className="text-[11px] text-slate-600">
-                          Upload passport size photo to appear on your official healthcare card.
+                        <span className="text-[11px] text-slate-400">
+                          Upload a passport-size photo to display on your official healthcare card.
                         </span>
                       </div>
                     </div>
 
-                    <label className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl cursor-pointer transition-colors shadow-xs">
+                    <label className="px-4 py-2 bg-sky-400 hover:bg-sky-300 text-[#03070e] text-xs font-black rounded-xl cursor-pointer transition-colors shadow-xs">
                       <span>{formData.photoUrl ? 'Change Photo' : 'Upload Photo'}</span>
                       <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
                     </label>
                   </div>
 
                   {/* Referral / Agent ID Input */}
-                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-300 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div className="p-3.5 bg-[#091526] rounded-2xl border border-sky-400/25 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div className="w-full sm:w-auto flex-1">
-                      <label className="block text-xs font-bold text-slate-800 mb-1 flex items-center gap-1.5">
-                        <Tag className="w-3.5 h-3.5 text-amber-600" />
-                        <span>Referral / Agent ID (यदि किसी एजेंट के माध्यम से जुड़े हैं तो दर्ज करें)</span>
-                        <span className="text-[10px] text-slate-500 font-normal">(Optional)</span>
+                      <label className="block text-xs font-bold text-sky-200 mb-1 flex items-center gap-1.5">
+                        <Tag className="w-3.5 h-3.5 text-sky-400" />
+                        <span>Referral / Agent ID (If referred by an agent)</span>
+                        <span className="text-[10px] text-slate-400 font-normal">(Optional)</span>
                       </label>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <input
                           type="text"
                           value={formData.referredByAgentId || ''}
                           onChange={(e) => handleAgentIdChange(e.target.value)}
                           placeholder="e.g. gcl001 or gcl002"
-                          className="w-full sm:w-64 px-3 py-1.5 bg-white border border-slate-300 focus:border-amber-500 rounded-lg text-xs font-mono uppercase text-slate-900 focus:outline-none"
+                          className="w-full sm:w-64 px-3 py-1.5 bg-[#040a14] border border-sky-400/30 focus:border-sky-400 rounded-lg text-xs font-mono uppercase text-white placeholder-slate-500 focus:outline-none"
                         />
                         {matchedAgentName && (
-                          <span className="text-[11px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-300 px-2.5 py-1 rounded-md flex items-center gap-1 shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="text-[11px] text-emerald-300 font-bold bg-emerald-500/15 border border-emerald-400/40 px-2.5 py-1 rounded-md flex items-center gap-1 shrink-0">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                             <span>{matchedAgentName}</span>
                           </span>
                         )}
                       </div>
                     </div>
-                    <span className="text-[10px] text-slate-500 text-right sm:max-w-[220px] shrink-0">
-                      एजेंट आईडी दर्ज करने पर संबंधित एजेंट को Upto ₹200 कमीशन स्वतः क्रेडिट होगा तथा जारी कार्ड पर Agent ID मुद्रित रहेगी।
+                    <span className="text-[10px] text-slate-400 text-right sm:max-w-[230px] shrink-0">
+                      Entering an Agent ID prints the Agent ID on the issued card and credits Upto ₹200 commission upon Admin approval.
                     </span>
                   </div>
 
@@ -583,7 +568,7 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSurveyTab(2)}
-                      className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl cursor-pointer"
+                      className="px-6 py-2.5 bg-sky-400 hover:bg-sky-300 text-[#03070e] font-black text-xs rounded-xl cursor-pointer"
                     >
                       Next: 2. Medical Survey →
                     </button>
@@ -593,41 +578,41 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
 
               {/* ----------------- SECTION 2: MEDICAL & HOSPITALIZATION SURVEY ----------------- */}
               {surveyTab === 2 && (
-                <div className="space-y-4 animate-in fade-in duration-200">
-                  <div className="bg-slate-100 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <span className="font-extrabold text-slate-900 uppercase text-xs sm:text-sm flex items-center gap-2">
-                      <HeartPulse className="w-4 h-4 text-rose-600" />
-                      <span>2. MEDICAL & HOSPITALIZATION SURVEY / स्वास्थ्य एवं अस्पताल सर्वेक्षण</span>
+                <div className="space-y-4">
+                  <div className="bg-[#091526] p-3 rounded-xl border border-sky-400/25 flex items-center justify-between">
+                    <span className="font-extrabold text-white uppercase text-xs sm:text-sm flex items-center gap-2">
+                      <HeartPulse className="w-4 h-4 text-rose-400" />
+                      <span>2. MEDICAL &amp; HOSPITALIZATION SURVEY</span>
                     </span>
-                    <span className="text-[11px] text-slate-500 font-medium">Check all that apply</span>
+                    <span className="text-[11px] text-sky-300 font-medium">Check all that apply</span>
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    कृपया उन स्वास्थ्य समस्याओं पर टिक करें जिनसे आप या रोगी पूर्व में ग्रसित रहे हैं या वर्तमान में उपचार चल रहा है:
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Please select any medical conditions that you or the patient have experienced previously or are currently receiving treatment for:
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {[
-                      { key: 'gallbladderStones', label: 'Gallbladder Stones (पित्त की थैली की पथरी)' },
-                      { key: 'kidneyStones', label: 'Kidney Stones (गुर्दे की पथरी)' },
-                      { key: 'hernia', label: 'Hernia (हर्निया)' },
-                      { key: 'pilesFistula', label: 'Piles / Fistula (बवासीर / फिस्टुला)' },
-                      { key: 'rasoliFibroid', label: 'Rasoli / Fibroid (रसौली / ट्यूमर)' },
-                      { key: 'otherCriticalIllness', label: 'Other Critical Illness (अन्य कोई गंभीर बीमारी)' }
+                      { key: 'gallbladderStones', label: 'Gallbladder Stones' },
+                      { key: 'kidneyStones', label: 'Kidney Stones' },
+                      { key: 'hernia', label: 'Hernia' },
+                      { key: 'pilesFistula', label: 'Piles / Fistula' },
+                      { key: 'rasoliFibroid', label: 'Fibroid / Tumor' },
+                      { key: 'otherCriticalIllness', label: 'Other Critical Illness' }
                     ].map(item => (
                       <label
                         key={item.key}
                         className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                           formData[item.key as keyof PatientSurveyFormData]
-                            ? 'bg-amber-50 border-amber-400 text-amber-950 font-bold shadow-2xs'
-                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
+                            ? 'bg-sky-500/20 border-sky-400 text-white font-bold'
+                            : 'bg-[#091526] border-sky-400/20 text-slate-300 hover:border-sky-400/40'
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={Boolean(formData[item.key as keyof PatientSurveyFormData])}
                           onChange={(e) => setFormData({ ...formData, [item.key]: e.target.checked })}
-                          className="w-4 h-4 text-amber-600 rounded focus:ring-amber-500"
+                          className="w-4 h-4 accent-sky-400 rounded"
                         />
                         <span className="text-xs">{item.label}</span>
                       </label>
@@ -635,15 +620,15 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-slate-700 font-bold mb-1 text-xs">
-                      Specific Illness Details (अन्य बीमारी या वर्तमान उपचार का विवरण):
+                    <label className="block text-sky-200 font-bold mb-1 text-xs">
+                      Specific Illness or Treatment Details:
                     </label>
                     <textarea
                       rows={3}
                       value={formData.specificIllnessDetails}
                       onChange={(e) => setFormData({ ...formData, specificIllnessDetails: e.target.value })}
-                      placeholder="यदि कोई अन्य बीमारी, दवा या पूर्व शल्यक्रिया (Surgery) हुई हो तो यहाँ विवरण लिखें..."
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-amber-500 rounded-xl text-slate-900 focus:outline-none"
+                      placeholder="Describe any other condition, ongoing medication, or prior surgery details..."
+                      className="w-full px-3.5 py-2.5 bg-[#091526] border border-sky-400/30 focus:border-sky-400 rounded-xl text-white placeholder-slate-500 focus:outline-none"
                     />
                   </div>
 
@@ -651,14 +636,14 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSurveyTab(1)}
-                      className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                      className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl cursor-pointer"
                     >
                       ← Back
                     </button>
                     <button
                       type="button"
                       onClick={() => setSurveyTab(3)}
-                      className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl"
+                      className="px-6 py-2.5 bg-sky-400 hover:bg-sky-300 text-[#03070e] font-black text-xs rounded-xl cursor-pointer"
                     >
                       Next: 3. Preferred Hospitals →
                     </button>
@@ -666,25 +651,25 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                 </div>
               )}
 
-              {/* ----------------- SECTION 3: PREFERRED HOSPITALS IN NEIGHBORHOOD ----------------- */}
+              {/* ----------------- SECTION 3: PREFERRED HOSPITALS ----------------- */}
               {surveyTab === 3 && (
-                <div className="space-y-4 animate-in fade-in duration-200">
-                  <div className="bg-slate-100 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <span className="font-extrabold text-slate-900 uppercase text-xs sm:text-sm flex items-center gap-2">
-                      <Building className="w-4 h-4 text-amber-600" />
-                      <span>3. PREFERRED HOSPITALS IN NEIGHBORHOOD / पसंदीदा अस्पताल (प्राथमिकता के अनुसार)</span>
+                <div className="space-y-4">
+                  <div className="bg-[#091526] p-3 rounded-xl border border-sky-400/25 flex items-center justify-between">
+                    <span className="font-extrabold text-white uppercase text-xs sm:text-sm flex items-center gap-2">
+                      <Building className="w-4 h-4 text-sky-400" />
+                      <span>3. PREFERRED HOSPITALS IN NEIGHBORHOOD</span>
                     </span>
-                    <span className="text-[11px] text-slate-500 font-medium">Up to 5 Hospitals</span>
+                    <span className="text-[11px] text-sky-300 font-medium">Up to 5 Hospitals</span>
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    कृपया प्राथमिकता के अनुसार अपने आस-पास के 5 पसंदीदा अस्पतालों के नाम लिखें जहाँ आप आपातकाल में जाना चाहेंगे:
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Please list up to 5 preferred nearby hospitals in order of priority for emergency facilitation:
                   </p>
 
                   <div className="space-y-3">
                     {formData.preferredHospitals.map((hosp, idx) => (
-                      <div key={idx} className="flex flex-col sm:flex-row items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
-                        <span className="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
+                      <div key={idx} className="flex flex-col sm:flex-row items-center gap-2 p-3 bg-[#091526] rounded-xl border border-sky-400/25">
+                        <span className="w-6 h-6 rounded-full bg-sky-400 text-[#03070e] font-black text-xs flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
 
@@ -693,8 +678,8 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                             type="text"
                             value={hosp.hospitalName}
                             onChange={(e) => handleHospitalChange(idx, 'hospitalName', e.target.value)}
-                            placeholder={`अस्पताल का नाम (Hospital ${idx + 1})`}
-                            className="w-full px-3 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-lg text-xs text-slate-900 focus:outline-none"
+                            placeholder={`Hospital Name (Priority ${idx + 1})`}
+                            className="w-full px-3 py-2 bg-[#040a14] border border-sky-400/30 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none"
                           />
                         </div>
 
@@ -703,8 +688,8 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                             type="text"
                             value={hosp.location}
                             onChange={(e) => handleHospitalChange(idx, 'location', e.target.value)}
-                            placeholder="इलाका / Location (e.g. Dilshad Garden / Shahdara)"
-                            className="w-full px-3 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-lg text-xs text-slate-900 focus:outline-none"
+                            placeholder="Area / Location (e.g. Dilshad Garden / Shahdara)"
+                            className="w-full px-3 py-2 bg-[#040a14] border border-sky-400/30 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none"
                           />
                         </div>
 
@@ -712,7 +697,7 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                           <button
                             type="button"
                             onClick={() => removeHospitalRow(idx)}
-                            className="text-slate-400 hover:text-rose-600 p-1.5"
+                            className="text-slate-400 hover:text-rose-400 p-1.5 cursor-pointer"
                             title="Remove Hospital"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -726,7 +711,7 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                     <button
                       type="button"
                       onClick={addHospitalRow}
-                      className="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold rounded-xl border border-amber-300 flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs font-bold rounded-xl border border-sky-400/35 flex items-center gap-1.5 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Another Preferred Hospital (Up to 5)</span>
@@ -737,14 +722,14 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSurveyTab(2)}
-                      className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                      className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl cursor-pointer"
                     >
                       ← Back
                     </button>
                     <button
                       type="button"
                       onClick={() => setSurveyTab(4)}
-                      className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl"
+                      className="px-6 py-2.5 bg-sky-400 hover:bg-sky-300 text-[#03070e] font-black text-xs rounded-xl cursor-pointer"
                     >
                       Next: 4. Health Insurance →
                     </button>
@@ -752,101 +737,98 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                 </div>
               )}
 
-              {/* ----------------- SECTION 4: HEALTH INSURANCE / CARD AVAILABILITY ----------------- */}
+              {/* ----------------- SECTION 4: HEALTH INSURANCE ----------------- */}
               {surveyTab === 4 && (
-                <div className="space-y-4 animate-in fade-in duration-200">
-                  <div className="bg-slate-100 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <span className="font-extrabold text-slate-900 uppercase text-xs sm:text-sm flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                      <span>4. HEALTH INSURANCE / CARD AVAILABILITY / स्वास्थ्य बीमा एवं कार्ड की उपलब्धता</span>
+                <div className="space-y-4">
+                  <div className="bg-[#091526] p-3 rounded-xl border border-sky-400/25 flex items-center justify-between">
+                    <span className="font-extrabold text-white uppercase text-xs sm:text-sm flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                      <span>4. HEALTH INSURANCE / CARD AVAILABILITY</span>
                     </span>
-                    <span className="text-[11px] text-slate-500 font-medium">Page 2 of Survey</span>
+                    <span className="text-[11px] text-sky-300 font-medium">Page 2 of Survey</span>
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    कृपया अपने पास उपलब्ध स्वास्थ्य बीमा या कार्ड का चयन करें:
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Please select your current health insurance or government health card availability:
                   </p>
 
                   <div className="space-y-3">
-                    {/* Option 1: Private Insurance */}
                     <div className={`p-4 rounded-xl border transition-all ${
-                      formData.insuranceType === 'private' ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200'
+                      formData.insuranceType === 'private' ? 'bg-sky-500/15 border-sky-400' : 'bg-[#091526] border-sky-400/20'
                     }`}>
-                      <label className="flex items-center gap-2.5 cursor-pointer font-bold text-xs sm:text-sm text-slate-900">
+                      <label className="flex items-center gap-2.5 cursor-pointer font-bold text-xs sm:text-sm text-white">
                         <input
                           type="radio"
                           name="insuranceType"
                           value="private"
                           checked={formData.insuranceType === 'private'}
                           onChange={() => setFormData({ ...formData, insuranceType: 'private' })}
-                          className="text-amber-500 focus:ring-amber-500"
+                          className="accent-sky-400"
                         />
-                        <span>Private Health Insurance Card (प्राइवेट स्वास्थ्य बीमा कार्ड धारक)</span>
+                        <span>Private Health Insurance Card Holder</span>
                       </label>
                       {formData.insuranceType === 'private' && (
                         <div className="mt-3 pl-6">
-                          <label className="block text-slate-700 font-semibold mb-1 text-xs">
-                            Company / TPA Name (बीमा कंपनी या टीपीए का नाम):
+                          <label className="block text-sky-200 font-semibold mb-1 text-xs">
+                            Insurance Company / TPA Name:
                           </label>
                           <input
                             type="text"
                             value={formData.companyTpa}
                             onChange={(e) => setFormData({ ...formData, companyTpa: e.target.value })}
                             placeholder="e.g. Star Health / Care / HDFC Ergo / Medi Assist"
-                            className="w-full px-3.5 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-lg text-xs text-slate-900 focus:outline-none"
+                            className="w-full px-3.5 py-2 bg-[#040a14] border border-sky-400/30 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none"
                           />
                         </div>
                       )}
                     </div>
 
-                    {/* Option 2: Ayushman / Govt */}
                     <div className={`p-4 rounded-xl border transition-all ${
-                      formData.insuranceType === 'ayushman' ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200'
+                      formData.insuranceType === 'ayushman' ? 'bg-sky-500/15 border-sky-400' : 'bg-[#091526] border-sky-400/20'
                     }`}>
-                      <label className="flex items-center gap-2.5 cursor-pointer font-bold text-xs sm:text-sm text-slate-900">
+                      <label className="flex items-center gap-2.5 cursor-pointer font-bold text-xs sm:text-sm text-white">
                         <input
                           type="radio"
                           name="insuranceType"
                           value="ayushman"
                           checked={formData.insuranceType === 'ayushman'}
                           onChange={() => setFormData({ ...formData, insuranceType: 'ayushman' })}
-                          className="text-amber-500 focus:ring-amber-500"
+                          className="accent-sky-400"
                         />
-                        <span>Ayushman Bharat / State Govt. Card (आयुष्मान या सरकारी स्वास्थ्य कार्ड धारक)</span>
+                        <span>Ayushman Bharat / State Govt. Health Card Holder</span>
                       </label>
                       {formData.insuranceType === 'ayushman' && (
                         <div className="mt-3 pl-6">
-                          <label className="block text-slate-700 font-semibold mb-1 text-xs">
-                            Card No / ABHA ID (कार्ड संख्या / आभा नंबर):
+                          <label className="block text-sky-200 font-semibold mb-1 text-xs">
+                            Card Number / ABHA ID:
                           </label>
                           <input
                             type="text"
                             value={formData.ayushmanCardNo}
                             onChange={(e) => setFormData({ ...formData, ayushmanCardNo: e.target.value })}
                             placeholder="e.g. AB-DEL-1234567"
-                            className="w-full px-3.5 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-lg text-xs text-slate-900 font-mono focus:outline-none"
+                            className="w-full px-3.5 py-2 bg-[#040a14] border border-sky-400/30 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 font-mono focus:outline-none"
                           />
                         </div>
                       )}
                     </div>
 
-                    {/* Option 3: No Card / Cash Patient */}
                     <div className={`p-4 rounded-xl border transition-all ${
-                      formData.insuranceType === 'cash' ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200'
+                      formData.insuranceType === 'cash' ? 'bg-sky-500/15 border-sky-400' : 'bg-[#091526] border-sky-400/20'
                     }`}>
-                      <label className="flex items-center gap-2.5 cursor-pointer font-bold text-xs sm:text-sm text-slate-900">
+                      <label className="flex items-center gap-2.5 cursor-pointer font-bold text-xs sm:text-sm text-white">
                         <input
                           type="radio"
                           name="insuranceType"
                           value="cash"
                           checked={formData.insuranceType === 'cash'}
                           onChange={() => setFormData({ ...formData, insuranceType: 'cash' })}
-                          className="text-amber-500 focus:ring-amber-500"
+                          className="accent-sky-400"
                         />
-                        <span>No Card / Cash Patient (कोई कार्ड या बीमा नहीं है / नकद भुगतान)</span>
+                        <span>No Card / Cash Payment Patient</span>
                       </label>
-                      <p className="text-[11px] text-slate-500 pl-6 mt-1">
-                        हमारे कार्ड के माध्यम से आपको संबद्ध एमओयू अस्पतालों और लैब्स में विशेष रियायती दरें प्राप्त होंगी।
+                      <p className="text-[11px] text-slate-400 pl-6 mt-1">
+                        With our card, you receive coordinated facilitation and preferential partner rates across empanelled MOU hospitals and diagnostic labs.
                       </p>
                     </div>
                   </div>
@@ -855,14 +837,14 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSurveyTab(3)}
-                      className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                      className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl cursor-pointer"
                     >
                       ← Back
                     </button>
                     <button
                       type="button"
                       onClick={() => setSurveyTab(5)}
-                      className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl"
+                      className="px-6 py-2.5 bg-sky-400 hover:bg-sky-300 text-[#03070e] font-black text-xs rounded-xl cursor-pointer"
                     >
                       Next: 5. Emergency Contacts →
                     </button>
@@ -870,27 +852,27 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                 </div>
               )}
 
-              {/* ----------------- SECTION 5: EMERGENCY CONTACTS & WITNESS ----------------- */}
+              {/* ----------------- SECTION 5: EMERGENCY CONTACTS ----------------- */}
               {surveyTab === 5 && (
-                <div className="space-y-4 animate-in fade-in duration-200">
-                  <div className="bg-slate-100 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <span className="font-extrabold text-slate-900 uppercase text-xs sm:text-sm flex items-center gap-2">
-                      <PhoneCall className="w-4 h-4 text-rose-600" />
-                      <span>5. EMERGENCY CONTACTS & WITNESS / आपातकालीन संपर्क एवं साक्षी विवरण</span>
+                <div className="space-y-4">
+                  <div className="bg-[#091526] p-3 rounded-xl border border-sky-400/25 flex items-center justify-between">
+                    <span className="font-extrabold text-white uppercase text-xs sm:text-sm flex items-center gap-2">
+                      <PhoneCall className="w-4 h-4 text-rose-400" />
+                      <span>5. EMERGENCY CONTACTS &amp; WITNESS DETAILS</span>
                     </span>
-                    <span className="text-[11px] text-slate-500 font-medium">Up to 5 Contacts</span>
+                    <span className="text-[11px] text-sky-300 font-medium">Up to 5 Contacts</span>
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    आपातकाल या त्वरित अस्पताल सहायता के समय जिन 5 व्यक्तियों से तुरंत संपर्क किया जा सके:
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Please provide up to 5 family members or contacts who can be reached immediately during a medical emergency:
                   </p>
 
                   <div className="space-y-3">
                     {formData.emergencyContacts.map((contact, idx) => (
-                      <div key={idx} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                      <div key={idx} className="p-3.5 bg-[#091526] rounded-xl border border-sky-400/25 space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-800 text-xs flex items-center gap-2">
-                            <span className="w-5 h-5 rounded-full bg-amber-400 text-slate-950 font-mono text-[11px] flex items-center justify-center font-bold">
+                          <span className="font-bold text-white text-xs flex items-center gap-2">
+                            <span className="w-5 h-5 rounded-full bg-sky-400 text-[#03070e] font-mono text-[11px] flex items-center justify-center font-black">
                               {idx + 1}
                             </span>
                             <span>Contact Person #{idx + 1}</span>
@@ -899,7 +881,7 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                             <button
                               type="button"
                               onClick={() => removeContactRow(idx)}
-                              className="text-slate-400 hover:text-rose-600 p-1"
+                              className="text-slate-400 hover:text-rose-400 p-1 cursor-pointer"
                               title="Remove Contact"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -913,31 +895,31 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                             required
                             value={contact.name}
                             onChange={(e) => handleContactChange(idx, 'name', e.target.value)}
-                            placeholder="Name (नाम) *"
-                            className="px-3 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-lg text-xs text-slate-900 focus:outline-none"
+                            placeholder="Full Name *"
+                            className="px-3 py-2 bg-[#040a14] border border-sky-400/30 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none"
                           />
                           <input
                             type="tel"
                             required
                             value={contact.contactNo}
                             onChange={(e) => handleContactChange(idx, 'contactNo', e.target.value)}
-                            placeholder="Contact No. (मोबाइल) *"
-                            className="px-3 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-lg text-xs text-slate-900 font-mono focus:outline-none"
+                            placeholder="Mobile Number *"
+                            className="px-3 py-2 bg-[#040a14] border border-sky-400/30 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 font-mono focus:outline-none"
                           />
                           <input
                             type="text"
                             required
                             value={contact.relationship}
                             onChange={(e) => handleContactChange(idx, 'relationship', e.target.value)}
-                            placeholder="Relationship (संबंध) *"
-                            className="px-3 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-lg text-xs text-slate-900 focus:outline-none"
+                            placeholder="Relationship *"
+                            className="px-3 py-2 bg-[#040a14] border border-sky-400/30 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none"
                           />
                           <input
                             type="text"
                             value={contact.remarksVehicle}
                             onChange={(e) => handleContactChange(idx, 'remarksVehicle', e.target.value)}
-                            placeholder="Remarks / Vehicle (कार / बाइक)"
-                            className="px-3 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-lg text-xs text-slate-900 focus:outline-none"
+                            placeholder="Remarks / Vehicle (Car / Bike)"
+                            className="px-3 py-2 bg-[#040a14] border border-sky-400/30 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none"
                           />
                         </div>
                       </div>
@@ -948,7 +930,7 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                     <button
                       type="button"
                       onClick={addContactRow}
-                      className="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold rounded-xl border border-amber-300 flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs font-bold rounded-xl border border-sky-400/35 flex items-center gap-1.5 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Another Emergency Contact (Up to 5)</span>
@@ -959,14 +941,14 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSurveyTab(4)}
-                      className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                      className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl cursor-pointer"
                     >
                       ← Back
                     </button>
                     <button
                       type="button"
                       onClick={() => setSurveyTab(6)}
-                      className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl"
+                      className="px-6 py-2.5 bg-sky-400 hover:bg-sky-300 text-[#03070e] font-black text-xs rounded-xl cursor-pointer"
                     >
                       Next: 6. Legal Declaration →
                     </button>
@@ -974,88 +956,94 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                 </div>
               )}
 
-              {/* ----------------- SECTION 6: LEGAL DECLARATION BY APPLICANT ----------------- */}
+              {/* ----------------- SECTION 6: LEGAL DECLARATION ----------------- */}
               {surveyTab === 6 && (
-                <div className="space-y-4 animate-in fade-in duration-200">
-                  <div className="bg-slate-100 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <span className="font-extrabold text-slate-900 uppercase text-xs sm:text-sm flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-amber-600" />
-                      <span>6. LEGAL DECLARATION BY APPLICANT / प्रार्थी द्वारा वैधानिक घोषणा</span>
+                <div className="space-y-4">
+                  <div className="bg-[#091526] p-3 rounded-xl border border-sky-400/25 flex items-center justify-between">
+                    <span className="font-extrabold text-white uppercase text-xs sm:text-sm flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-sky-400" />
+                      <span>6. LEGAL DECLARATION BY APPLICANT</span>
                     </span>
-                    <span className="text-[11px] text-amber-800 font-bold">Mandatory</span>
+                    <span className="text-[11px] text-amber-300 font-bold">Mandatory</span>
                   </div>
 
-                  {/* Verbatim Disclaimer and Consent Box from PDF Page 2 */}
-                  <div className="p-4 bg-amber-50/70 border-2 border-amber-300 rounded-2xl text-xs text-slate-800 leading-relaxed space-y-2">
-                    <h5 className="font-black text-amber-950 uppercase">
-                      घोषणा एवं सहमति पत्र (Disclaimer &amp; Consent):
+                  <div className="p-4 bg-[#091526] border border-sky-400/35 rounded-2xl text-xs text-slate-200 leading-relaxed space-y-2">
+                    <h5 className="font-black text-sky-300 uppercase">
+                      Disclaimer &amp; Applicant Consent:
                     </h5>
-                    <p className="text-slate-700 text-justify">
-                      &ldquo;मैं एतद्द्वारा सत्यनिष्ठा से घोषणा करता/करती हूँ कि इस प्रपत्र में मेरे द्वारा दी गई उपरोक्त सभी जानकारी पूर्णतः सत्य, सटीक और प्रमाणित है। मैं यह भली-भाँति समझता/समझती हूँ कि <strong>Global Care Link Services LLP</strong> स्वयं कोई डॉक्टर, नर्स या चिकित्सा संस्थान (Hospital) नहीं है। यह संस्था केवल आपातकालीन सहायता, एम्बुलेंस समन्वय, तथा अधिकृत लैब्स (Authorized Diagnostic Labs) एवं संबद्ध अस्पतालों (Hospitals) के साथ संपर्क/रेफरल (Referral &amp; Facilitation) कराने का कार्य करती है। आपातकालीन स्थिति में संस्था द्वारा प्रदान की जाने वाली इस त्वरित अस्पताल सहायता और मार्गदर्शन सेवाओं के लिए मैं पूर्ण सहमति प्रदान करता/करती हूँ।&rdquo;
+                    <p className="text-slate-300 text-justify">
+                      &ldquo;I hereby solemnly declare that all information provided by me in this form is true, accurate, and verified to the best of my knowledge. I clearly understand that <strong className="text-white">Global Care Link Services LLP</strong> is not itself a doctor, nurse, hospital, diagnostic lab, pharmacy, or TPA. The organization operates strictly as a healthcare facilitation and referral coordination desk connecting members with licensed MOU partner hospitals, diagnostic centers, and ambulance providers. I provide my full consent for emergency hospital coordination and assistance services provided under this annual card.&rdquo;
                     </p>
                   </div>
 
-                  <label className="flex items-start gap-3 p-3 bg-white border-2 border-amber-400 rounded-xl cursor-pointer">
+                  <label className="flex items-start gap-3 p-3.5 bg-[#0a1d37] border-2 border-sky-400/60 rounded-xl cursor-pointer">
                     <input
                       type="checkbox"
                       required
                       checked={formData.declarationAgreed}
-                      onChange={(e) => setFormData({ ...formData, declarationAgreed: e.target.checked })}
-                      className="w-5 h-5 text-amber-600 rounded mt-0.5 focus:ring-amber-500"
+                      onChange={(e) => {
+                        setFormData({ ...formData, declarationAgreed: e.target.checked });
+                        if (e.target.checked) setDeclarationError('');
+                      }}
+                      className="w-5 h-5 accent-sky-400 rounded mt-0.5"
                     />
-                    <span className="text-xs sm:text-sm font-extrabold text-slate-900">
-                      I have read, understood and accept all terms of this declaration / मैंने यह घोषणा पूर्णतः पढ़कर अपनी सहमति दी है। *
+                    <span className="text-xs sm:text-sm font-extrabold text-white">
+                      I have read, understood, and accept all terms of this legal declaration. *
                     </span>
                   </label>
 
+                  {declarationError && (
+                    <p className="text-xs text-rose-400 font-semibold">{declarationError}</p>
+                  )}
+
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">Date (दिनांक)</label>
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">Date</label>
                       <input
                         type="text"
                         readOnly
                         value={formData.declarationDate}
-                        className="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-slate-700 font-mono text-xs"
+                        className="w-full px-3.5 py-2.5 bg-[#040a14] border border-sky-400/25 rounded-xl text-slate-300 font-mono text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">Place (स्थान)</label>
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">Place</label>
                       <input
                         type="text"
                         value={formData.declarationPlace}
                         onChange={(e) => setFormData({ ...formData, declarationPlace: e.target.value })}
                         placeholder="e.g. Delhi"
-                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-xs"
+                        className="w-full px-3.5 py-2.5 bg-[#091526] border border-sky-400/30 rounded-xl text-white text-xs focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1 text-xs">Applicant Signature / Name (हस्ताक्षर / नाम)</label>
+                      <label className="block text-sky-200 font-bold mb-1 text-xs">Applicant Signature / Name</label>
                       <input
                         type="text"
                         value={formData.signatureName || formData.fullName}
                         onChange={(e) => setFormData({ ...formData, signatureName: e.target.value })}
                         placeholder="Type Full Name as Digital Signature"
-                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-xs"
+                        className="w-full px-3.5 py-2.5 bg-[#091526] border border-sky-400/30 rounded-xl text-white font-bold text-xs focus:outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Pricing summary */}
-                  <div className="p-4 bg-gradient-to-r from-[#071933] to-[#0d274c] text-white rounded-2xl border border-amber-400/50 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div className="p-4 bg-[#0a1d37] text-white rounded-2xl border border-sky-400/45 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div>
-                      <span className="text-xs text-amber-400 font-bold uppercase tracking-wider block">
+                      <span className="text-xs text-sky-300 font-bold uppercase tracking-wider block">
                         Annual Healthcare Facilitation Fee
                       </span>
-                      <span className="text-2xl font-black text-white font-display">
+                      <span className="text-2xl font-black text-white font-display font-mono">
                         ₹599 / Year
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-xs text-slate-300 block">
+                      <span className="text-xs text-slate-200 block">
                         Includes Official Health Card + All 12 Services
                       </span>
-                      <span className="text-[11px] text-amber-300 font-mono">
-                        Capped Liability: ₹599 · Jurisdiction: Delhi
+                      <span className="text-[11px] text-sky-300 font-mono">
+                        Capped Liability: ₹599 · Jurisdiction: Delhi Only
                       </span>
                     </div>
                   </div>
@@ -1064,14 +1052,14 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSurveyTab(5)}
-                      className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                      className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl cursor-pointer"
                     >
                       ← Back
                     </button>
                     <button
                       type="submit"
                       disabled={!formData.declarationAgreed}
-                      className="px-8 py-3.5 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-200 text-[#071933] font-black text-sm rounded-xl transition-all shadow-lg shadow-amber-500/25 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                      className="px-8 py-3.5 bg-sky-400 hover:bg-sky-300 text-[#03070e] font-black text-sm rounded-xl transition-all shadow-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     >
                       <Lock className="w-4 h-4" />
                       <span>Proceed to Payment (₹599) →</span>
@@ -1085,50 +1073,48 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
           </div>
         )}
 
-        {/* ================= STEP 2: DEMO PAYMENT GATEWAY (Razorpay Ready) ================= */}
+        {/* ================= STEP 2: PAYMENT CONFIRMATION ================= */}
         {currentStep === 'payment' && (
-          <div className="p-6 sm:p-8 flex flex-col h-full overflow-y-auto">
-            
-            <div className="mb-6 flex items-start justify-between gap-4">
+          <div className="p-6 sm:p-8 flex flex-col h-full overflow-y-auto bg-[#07111e] text-slate-100">
+
+            <div className="mb-6 flex items-start justify-between gap-4 pr-8">
               <div>
-                <span className="text-xs font-mono font-bold text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded border border-amber-200 uppercase tracking-wider block mb-1">
-                  Razorpay Ready · Demo Payment Mode
+                <span className="text-xs font-mono font-bold text-sky-300 bg-sky-500/15 px-2.5 py-0.5 rounded border border-sky-400/30 uppercase tracking-wider inline-block mb-1">
+                  Step 2 of 2 · Enrollment Checkout
                 </span>
-                <h3 className="text-2xl font-black text-slate-900 font-display">
+                <h3 className="text-2xl font-black text-white font-display">
                   Complete Payment of ₹599
                 </h3>
-                <p className="text-xs text-slate-600 mt-1">
-                  Card will be generated and issued immediately upon successful payment confirmation.
+                <p className="text-xs text-slate-300 mt-1">
+                  Your official card will be generated immediately and queued for Admin approval.
                 </p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-[#071933] p-1.5 border border-amber-400/50 flex items-center justify-center shrink-0">
-                <CompanyLogo className="w-9 h-9" withGlow />
+              <div className="w-12 h-12 rounded-full bg-white p-0.5 border border-sky-400/60 flex items-center justify-center shrink-0">
+                <CompanyLogo className="w-full h-full" />
               </div>
             </div>
 
-            {/* Applicant Summary */}
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-xs mb-6">
+            <div className="bg-[#040a14] p-4 rounded-2xl border border-sky-400/25 space-y-2 text-xs mb-6">
               <div className="flex justify-between">
-                <span className="text-slate-500">Applicant Name:</span>
-                <span className="font-bold text-slate-900">{formData.fullName}</span>
+                <span className="text-slate-400">Applicant Name:</span>
+                <span className="font-bold text-white">{formData.fullName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Mobile Number:</span>
-                <span className="font-mono font-semibold text-slate-900">{formData.contactNo}</span>
+                <span className="text-slate-400">Mobile Number:</span>
+                <span className="font-mono font-semibold text-white">{formData.contactNo}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Plan:</span>
-                <span className="font-semibold text-slate-900">Annual Healthcare Facilitation Card (365 Days)</span>
+                <span className="text-slate-400">Plan:</span>
+                <span className="font-semibold text-sky-200">Annual Healthcare Facilitation Card (365 Days)</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-slate-200 text-sm">
-                <span className="font-extrabold text-slate-900">Total Payable Amount:</span>
-                <span className="font-black text-emerald-700">₹599.00</span>
+              <div className="flex justify-between pt-2 border-t border-sky-400/20 text-sm">
+                <span className="font-extrabold text-white">Total Payable Amount:</span>
+                <span className="font-black text-sky-300 font-mono">₹599.00</span>
               </div>
             </div>
 
-            {/* Payment Method Selector */}
             <div className="space-y-3 mb-6">
-              <label className="block text-xs font-bold text-slate-700 uppercase">
+              <label className="block text-xs font-bold text-sky-200 uppercase">
                 Select Payment Mode:
               </label>
 
@@ -1141,15 +1127,15 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                   key={m.id}
                   className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all ${
                     formData.paymentMethod === m.id
-                      ? 'border-amber-500 bg-amber-50/70 shadow-xs'
-                      : 'border-slate-200 hover:border-slate-300 bg-white'
+                      ? 'border-sky-400 bg-sky-500/15'
+                      : 'border-sky-400/20 hover:border-sky-400/40 bg-[#040a14]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <m.icon className="w-5 h-5 text-amber-600" />
+                    <m.icon className="w-5 h-5 text-sky-400" />
                     <div>
-                      <span className="text-xs sm:text-sm font-bold text-slate-900 block">{m.label}</span>
-                      {m.badge && <span className="text-[10px] text-emerald-700 font-semibold">{m.badge}</span>}
+                      <span className="text-xs sm:text-sm font-bold text-white block">{m.label}</span>
+                      {m.badge && <span className="text-[10px] text-emerald-400 font-semibold">{m.badge}</span>}
                     </div>
                   </div>
                   <input
@@ -1157,41 +1143,33 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                     name="paymentMethod"
                     value={m.id}
                     checked={formData.paymentMethod === m.id}
-                    onChange={() => setFormData({ ...formData, paymentMethod: m.id as any })}
-                    className="text-amber-500 focus:ring-amber-500"
+                    onChange={() => setFormData({ ...formData, paymentMethod: m.id as 'UPI' | 'QR' | 'CARD' | 'NETBANKING' })}
+                    className="accent-sky-400"
                   />
                 </label>
               ))}
             </div>
 
-            {/* UPI QR Simulation Box */}
             {formData.paymentMethod === 'UPI' && (
-              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center space-y-2 mb-6">
-                <span className="text-[11px] font-bold text-slate-700 uppercase">Scan &amp; Pay via any UPI App</span>
-                <div className="w-36 h-36 mx-auto bg-white p-2 rounded-xl border border-slate-300 flex items-center justify-center shadow-xs">
-                  <div className="w-full h-full bg-[#071933] rounded-lg p-2 flex flex-col items-center justify-center text-amber-400 text-center">
-                    <QrCode className="w-16 h-16 text-amber-300" />
+              <div className="bg-[#040a14] p-4 rounded-2xl border border-sky-400/25 text-center space-y-2 mb-6">
+                <span className="text-[11px] font-bold text-sky-200 uppercase">Scan &amp; Pay via any UPI App</span>
+                <div className="w-36 h-36 mx-auto bg-white p-2 rounded-xl border border-sky-400/40 flex items-center justify-center">
+                  <div className="w-full h-full bg-[#071933] rounded-lg p-2 flex flex-col items-center justify-center text-sky-300 text-center">
+                    <QrCode className="w-16 h-16 text-sky-300" />
                     <span className="text-[9px] font-mono text-white mt-1">UPI: 7290835403@gcl</span>
                   </div>
                 </div>
-                <p className="text-[11px] text-slate-500">
-                  Demo Gateway: Click &ldquo;Confirm Payment&rdquo; below to simulate real-time gateway callback.
+                <p className="text-[11px] text-slate-400">
+                  Click &ldquo;Confirm &amp; Generate Card&rdquo; below to issue your card immediately and submit it for Admin approval.
                 </p>
               </div>
             )}
 
-            <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
-              <Lock className="w-4 h-4 text-amber-700 shrink-0" />
-              <span>
-                <strong>Razorpay Ready Architecture:</strong> Payload is prepared for live production Razorpay keys (`key_id`, `order_id`, webhook sync).
-              </span>
-            </div>
-
-            <div className="flex gap-3 mt-6 pt-2">
+            <div className="flex gap-3 mt-4 pt-2">
               <button
                 type="button"
                 onClick={() => setCurrentStep('survey')}
-                className="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                className="px-5 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl cursor-pointer"
               >
                 Back to Form
               </button>
@@ -1205,12 +1183,12 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                 {demoPaymentProcessing ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Processing Demo Payment (₹599)...</span>
+                    <span>Generating Official Card...</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Confirm Demo Payment ₹599 &amp; Generate Card</span>
+                    <span>Confirm ₹599 &amp; Generate Card</span>
                   </>
                 )}
               </button>
@@ -1219,27 +1197,27 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
           </div>
         )}
 
-        {/* ================= STEP 3: CARD ISSUED & SUCCESS CONFIRMATION ================= */}
+        {/* ================= STEP 3: CARD ISSUED & PRINTABLE ================= */}
         {currentStep === 'issued' && issuedMember && (
-          <div className="p-6 sm:p-8 flex flex-col h-full overflow-y-auto space-y-5 text-center">
-            
-            <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-sm">
+          <div className="p-6 sm:p-8 flex flex-col h-full overflow-y-auto space-y-5 text-center bg-[#07111e] text-slate-100">
+
+            <div className="w-14 h-14 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 rounded-full flex items-center justify-center mx-auto shadow-sm">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                Payment Received · Transaction ID: {issuedMember.surveyData?.paymentId}
+              <span className="text-xs font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 px-3 py-1 rounded-full border border-sky-400/30">
+                Card Generated · Reference ID: {issuedMember.surveyData?.paymentId}
               </span>
-              <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mt-2 font-display">
+              <h3 className="text-2xl sm:text-3xl font-black text-white mt-2 font-display">
                 Official Healthcare Card Issued Successfully!
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto mt-1">
-                All patient assistance survey details have been saved in the company database. Your card is active immediately.
+              <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto mt-1">
+                All patient survey details have been saved and sent to the Admin Panel for verification and approval.
               </p>
             </div>
 
-            {/* THE EXACT OFFICIAL CARD AS ISSUED */}
+            {/* THE EXACT OFFICIAL BLUE CARD AS ISSUED */}
             <div className="my-2 max-w-3xl mx-auto w-full text-left">
               <OfficialCompanyCard
                 id="official-issued-card"
@@ -1250,32 +1228,33 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
                   dateOfIssue: issuedMember.issueDate,
                   validity: issuedMember.validTill,
                   photoUrl: issuedMember.photoUrl,
-                  agentId: issuedMember.referredByAgentId || issuedMember.surveyData?.referredByAgentId || 'gcl001'
+                  agentId: issuedMember.referredByAgentId || issuedMember.surveyData?.referredByAgentId || 'gcl001',
+                  approvalStatus: issuedMember.approvalStatus || 'PENDING'
                 }}
               />
             </div>
 
-            {/* Submissions Details Confirmation Summary */}
-            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-left text-xs max-w-3xl mx-auto w-full space-y-2">
-              <span className="font-bold text-slate-900 block border-b border-slate-200 pb-1">
+            {/* Submissions Details Summary */}
+            <div className="p-4 bg-[#040a14] rounded-2xl border border-sky-400/25 text-left text-xs max-w-3xl mx-auto w-full space-y-2">
+              <span className="font-bold text-sky-300 block border-b border-sky-400/20 pb-1">
                 Recorded Patient Survey Summary:
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div>
-                  <span className="text-slate-500 block">Father/Husband:</span>
-                  <span className="font-bold text-slate-800">{issuedMember.surveyData?.fatherOrHusbandName || 'N/A'}</span>
+                  <span className="text-slate-400 block">Father / Husband:</span>
+                  <span className="font-bold text-white">{issuedMember.surveyData?.fatherOrHusbandName || 'N/A'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Aadhaar No:</span>
-                  <span className="font-mono font-bold text-slate-800">{issuedMember.surveyData?.aadhaarNo || 'N/A'}</span>
+                  <span className="text-slate-400 block">Aadhaar No:</span>
+                  <span className="font-mono font-bold text-white">{issuedMember.surveyData?.aadhaarNo || 'N/A'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Blood Group:</span>
-                  <span className="font-bold text-amber-700">{issuedMember.surveyData?.bloodGroup}</span>
+                  <span className="text-slate-400 block">Blood Group:</span>
+                  <span className="font-bold text-sky-300">{issuedMember.surveyData?.bloodGroup}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Insurance:</span>
-                  <span className="font-bold text-slate-800 uppercase">{issuedMember.surveyData?.insuranceType}</span>
+                  <span className="text-slate-400 block">Insurance:</span>
+                  <span className="font-bold text-white uppercase">{issuedMember.surveyData?.insuranceType}</span>
                 </div>
               </div>
             </div>
@@ -1283,16 +1262,18 @@ export const PatientSurveyFormModal: React.FC<PatientSurveyFormModalProps> = ({
             {/* Print & Action Controls */}
             <div className="flex flex-wrap gap-3 max-w-3xl mx-auto w-full pt-2">
               <button
-                onClick={() => window.print()}
-                className="flex-1 min-w-[200px] py-3.5 bg-[#071933] hover:bg-[#0a2347] text-[#ffd966] font-black text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                type="button"
+                onClick={() => printOfficialCard('official-issued-card')}
+                className="flex-1 min-w-[200px] py-3.5 bg-[#0a2347] hover:bg-[#0f3161] border border-[#d4af37] text-[#ffd966] font-black text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
                 <Printer className="w-4 h-4" />
-                <span>Print Official Card</span>
+                <span>Print Official Blue Card</span>
               </button>
 
               <button
+                type="button"
                 onClick={onClose}
-                className="flex-1 min-w-[200px] py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl cursor-pointer shadow-md"
+                className="flex-1 min-w-[200px] py-3.5 bg-sky-400 hover:bg-sky-300 text-[#03070e] font-black text-xs sm:text-sm rounded-xl cursor-pointer shadow-md"
               >
                 Close &amp; Return to Website
               </button>

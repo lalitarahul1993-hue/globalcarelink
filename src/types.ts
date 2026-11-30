@@ -26,7 +26,7 @@ export interface EmergencyContactItem {
 }
 
 export interface PatientSurveyFormData {
-  // 1. PATIENT PROFILE / रोगी का व्यक्तिगत विवरण
+  // 1. PATIENT PROFILE
   fullName: string;
   contactNo: string;
   gender: 'Male' | 'Female' | 'Other';
@@ -41,7 +41,7 @@ export interface PatientSurveyFormData {
   occupation: string;
   photoUrl?: string | null;
 
-  // 2. MEDICAL & HOSPITALIZATION SURVEY / स्वास्थ्य एवं अस्पताल सर्वेक्षण
+  // 2. MEDICAL & HOSPITALIZATION SURVEY
   gallbladderStones: boolean;
   kidneyStones: boolean;
   hernia: boolean;

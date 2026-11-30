@@ -10,6 +10,7 @@ import { FacilitationService, MemberRecord } from '../types';
 import { COMPANY_CREDENTIALS } from '../data/servicesData';
 import { CompanyLogo } from './CompanyLogo';
 import { OfficialCompanyCard } from './OfficialCompanyCard';
+import { printOfficialCard } from '../utils/printCard';
 
 // 1. APPLY / ENROLL MODAL
 interface ApplyCardModalProps {
@@ -267,6 +268,7 @@ export const ApplyCardModal: React.FC<ApplyCardModalProps> = ({
 
             <div className="my-2 text-left">
               <OfficialCompanyCard
+                id="quick-issued-card"
                 data={{
                   cardNumber: issuedMember.cardNumber,
                   customerName: issuedMember.fullName,
@@ -280,7 +282,7 @@ export const ApplyCardModal: React.FC<ApplyCardModalProps> = ({
 
             <div className="flex gap-3 pt-2">
               <button
-                onClick={() => window.print()}
+                onClick={() => printOfficialCard('quick-issued-card')}
                 className="flex-1 py-3 bg-white/10 hover:bg-white/15 border border-sky-400/30 text-sky-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
