@@ -9,7 +9,7 @@ import {
   AlertTriangle,
   ShieldCheck
 } from 'lucide-react';
-import { COMPANY_CREDENTIALS } from '../data/servicesData';
+import { COMPANY_CREDENTIALS, FACILITATION_SERVICES } from '../data/servicesData';
 import { CompanyLogo } from './CompanyLogo';
 
 export const Footer: React.FC = () => {
@@ -111,18 +111,14 @@ export const Footer: React.FC = () => {
               12 Facilitation Services (MOU)
             </h4>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2 text-xs">
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">24x7 Ambulance</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Doctor Appointments</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Pharmacy Refills</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Hospitalization Support</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Wellness Counseling</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Lab Test Bookings</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Home Care Attendants</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Physiotherapy via MOU</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Nursing Assistance</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Medical Equipment</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Health Checkups</a></li>
-              <li><a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">Telemedicine Support</a></li>
+              {FACILITATION_SERVICES.map((service) => (
+                <li key={service.id}>
+                  <a href="#services" className="text-slate-300 hover:text-sky-300 transition-colors">
+                    <span className="font-mono font-bold text-sky-400 mr-1.5">{service.number}.</span>
+                    {service.title}
+                  </a>
+                </li>
+              ))}
             </ul>
 
             <p className="pt-2 text-[11px] text-sky-300/80">

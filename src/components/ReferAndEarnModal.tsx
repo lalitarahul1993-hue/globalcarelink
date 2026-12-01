@@ -87,7 +87,7 @@ export const ReferAndEarnModal: React.FC<ReferAndEarnModalProps> = ({
       agentId: assignedId,
       fullName: regForm.fullName.trim(),
       mobile: regForm.mobile.trim(),
-      email: regForm.email.trim() || `${assignedId}@globalcarelinkservices.org`,
+      email: regForm.email.trim() || `${assignedId}@globalcarelinkllp.com`,
       upiId: regForm.upiId.trim(),
       city: regForm.city.trim(),
       address: regForm.address.trim(),
@@ -131,7 +131,7 @@ export const ReferAndEarnModal: React.FC<ReferAndEarnModalProps> = ({
       url.searchParams.set('ref', agentId);
       return url.toString();
     }
-    return `https://www.globalcarelinkservices.org/?ref=${agentId}`;
+    return `https://www.globalcarelinkllp.com/?ref=${agentId}`;
   };
 
   const handleCopyLink = (agentId: string) => {
@@ -143,7 +143,7 @@ export const ReferAndEarnModal: React.FC<ReferAndEarnModalProps> = ({
 
   const getWhatsAppShareUrl = (agent: AgentRecord) => {
     const url = getReferralUrl(agent.agentId);
-    const message = `*GLOBAL CARE LINK SERVICES LLP*\n\nGet 12 essential healthcare facilitation services (24x7 Ambulance, Doctor Appointments, Pharmacy, Hospitalization Support & more) for just Rs 599/year.\n\nMy Agent Referral Code: *${agent.agentId}*\n\nApply instantly using this link:\n${url}\n\nHelpline: +91 7290835403`;
+    const message = `*GLOBAL CARE LINK SERVICES LLP*\n\nGet 12 essential healthcare facilitation services (Doctor Appointment, Lab Test, Taxi/Ambulance, Admission Support, Attendant Food & more) for just Rs 599/year.\n\nMy Agent Referral Code: *${agent.agentId}*\n\nApply instantly using this link:\n${url}\n\nWebsite: www.globalcarelinkllp.com\nHelpline: +91 7290835403`;
     return `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
   };
 

@@ -3,25 +3,24 @@ import {
   Phone,
   Mail,
   Globe,
-  MapPin,
   Camera,
   IdCard,
   Briefcase,
   Ambulance,
-  Stethoscope,
-  Pill,
+  CalendarCheck,
+  Microscope,
   Building2,
-  Leaf,
-  FlaskConical,
+  Utensils,
+  Pill,
   Home,
-  Activity,
   UserCheck,
-  Bed,
-  ClipboardCheck,
-  PhoneCall
+  Activity,
+  Stethoscope,
+  ShieldCheck,
+  Video
 } from 'lucide-react';
 import { CompanyLogo } from './CompanyLogo';
-import { COMPANY_CREDENTIALS } from '../data/servicesData';
+import { COMPANY_CREDENTIALS, FACILITATION_SERVICES } from '../data/servicesData';
 
 export interface OfficialCardData {
   cardNumber: string;
@@ -41,6 +40,25 @@ interface OfficialCompanyCardProps {
   id?: string;
   compact?: boolean;
 }
+
+const getCardServiceIcon = (iconName: string) => {
+  const cls = 'w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0';
+  switch (iconName) {
+    case 'CalendarCheck': return <CalendarCheck className={cls} />;
+    case 'Microscope': return <Microscope className={cls} />;
+    case 'Ambulance': return <Ambulance className={cls} />;
+    case 'Building2': return <Building2 className={cls} />;
+    case 'Utensils': return <Utensils className={cls} />;
+    case 'Pill': return <Pill className={cls} />;
+    case 'Home': return <Home className={cls} />;
+    case 'UserCheck': return <UserCheck className={cls} />;
+    case 'Activity': return <Activity className={cls} />;
+    case 'Stethoscope': return <Stethoscope className={cls} />;
+    case 'ShieldCheck': return <ShieldCheck className={cls} />;
+    case 'Video': return <Video className={cls} />;
+    default: return <Activity className={cls} />;
+  }
+};
 
 export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
   data = {},
@@ -69,7 +87,7 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
     <div
       id={id}
       data-official-card="true"
-      className={`relative w-full aspect-[16/9.3] max-w-4xl bg-[#061833] text-white rounded-2xl p-3 sm:p-5 md:p-6 shadow-2xl border-2 border-[#d4af37] overflow-hidden select-none font-sans ${className}`}
+      className={`relative w-full max-w-4xl bg-[#061833] text-white rounded-2xl p-3 sm:p-5 md:p-6 shadow-2xl border-2 border-[#d4af37] overflow-hidden select-none font-sans ${className}`}
       style={{
         backgroundColor: '#061833',
         backgroundImage: 'linear-gradient(180deg, #061833 0%, #092247 52%, #041126 100%)',
@@ -81,7 +99,7 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
       {/*
         Vector SVG Blue Background Plate:
         Browsers treat inline SVG <rect> elements as foreground graphics, guaranteeing that the card
-        ALWAYS prints in rich royal-blue with golden frame even when "Background graphics" is unchecked!
+        ALWAYS prints in rich royal-blue with golden frame even when "Background graphics" is unchecked.
       */}
       <svg
         className="absolute inset-0 w-full h-full pointer-events-none"
@@ -140,60 +158,45 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
         <path d="M5,60 Q8,20 60,5" strokeWidth="1" strokeDasharray="3 3" />
       </svg>
 
-      <div className="relative z-10 flex flex-col justify-between h-full">
+      <div className="relative z-10 flex flex-col justify-between gap-2 sm:gap-2.5">
 
-        {/* 1. TOP HEADER ROW */}
-        <div>
-          <div className="flex items-center justify-between gap-2 sm:gap-4 pb-1 sm:pb-2">
-
-            {/* Logo & Title */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              <div className="w-10 sm:w-14 md:w-16 h-10 sm:h-14 md:h-16 rounded-full bg-[#0a2347] border border-[#d4af37] p-1 flex items-center justify-center shadow-md">
-                <CompanyLogo className="w-full h-full" />
-              </div>
-
-              <div>
-                {/* Solid bright gold text so it stays crisp and vivid on both screen and print */}
-                <h1 className="text-sm sm:text-lg md:text-2xl font-black tracking-wide uppercase font-display text-[#ffd966] drop-shadow-sm leading-tight whitespace-nowrap">
-                  GLOBAL CARE LINK SERVICES LLP
-                </h1>
-                <p className="text-[9px] sm:text-xs md:text-sm font-semibold italic text-[#f3c64a] tracking-wide mt-0.5">
-                  &ldquo;{COMPANY_CREDENTIALS.tagline}&rdquo;
-                </p>
-              </div>
+        {/* 1. TOP HEADER ROW (Logo, Company Name, Price Badge) */}
+        <div className="flex items-center justify-between gap-2 sm:gap-4 pb-1.5 border-b border-[#d4af37]/40">
+          {/* Logo & Title */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+            <div
+              data-card-logo="true"
+              className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full bg-white border-2 border-[#d4af37] p-0.5 flex items-center justify-center shadow-md shrink-0"
+            >
+              <CompanyLogo className="w-full h-full ring-0 shadow-none" />
             </div>
 
-            {/* Price Badge */}
-            <div className="relative shrink-0 font-black px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg border border-[#fff3b0] shadow-md text-[10px] sm:text-xs md:text-sm uppercase tracking-wider flex items-center gap-1 overflow-hidden">
-              <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 100 40" aria-hidden="true">
-                <rect x="0" y="0" width="100" height="40" fill={`url(#${goldStripGrad})`} />
-              </svg>
-              <span className="relative z-10 text-[#071933]">Rs 599</span>
+            <div>
+              <h1 className="text-sm sm:text-lg md:text-2xl font-black tracking-wide uppercase font-display text-[#ffd966] leading-tight whitespace-nowrap">
+                GLOBAL CARE LINK SERVICES LLP
+              </h1>
+              <p className="text-[9px] sm:text-xs md:text-sm font-semibold italic text-[#f3c64a] tracking-wide mt-0.5">
+                &ldquo;{COMPANY_CREDENTIALS.tagline}&rdquo;
+              </p>
             </div>
           </div>
 
-          {/* Registered Office Banner */}
-          <div className="relative mt-1 sm:mt-1.5 rounded-md sm:rounded-lg px-2 sm:px-3 py-1 flex items-center gap-1.5 sm:gap-2 text-[8px] sm:text-[10px] md:text-[11px] border border-[#d4af37]/60 overflow-hidden">
-            <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 100 20" aria-hidden="true">
-              <rect x="0" y="0" width="100" height="20" fill="#05142b" fillOpacity="0.92" />
+          {/* Price Badge */}
+          <div className="relative shrink-0 font-black px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg border border-[#fff3b0] shadow-md text-[10px] sm:text-xs md:text-sm uppercase tracking-wider flex items-center gap-1 overflow-hidden">
+            <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 100 40" aria-hidden="true">
+              <rect x="0" y="0" width="100" height="40" fill={`url(#${goldStripGrad})`} />
             </svg>
-            <div className="relative z-10 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#d4af37]/20 flex items-center justify-center text-[#d4af37] shrink-0">
-              <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-            </div>
-            <span className="relative z-10 text-[#ffd966] font-bold shrink-0">Registered Office Address:</span>
-            <span className="relative z-10 text-slate-200 truncate font-medium">
-              {COMPANY_CREDENTIALS.address}
-            </span>
+            <span className="relative z-10 text-[#071933]">Rs 599</span>
           </div>
         </div>
 
         {/* 2. MIDDLE DETAILS ROW (Customer Details | Partner Details | Photo) */}
-        <div className="grid grid-cols-12 gap-1.5 sm:gap-3 my-1 sm:my-2">
+        <div className="grid grid-cols-12 gap-1.5 sm:gap-3">
 
           {/* CUSTOMER DETAILS BOX (Col 1 to 5) */}
           <div className="relative col-span-5 border border-[#d4af37]/75 rounded-lg p-1.5 sm:p-2.5 flex flex-col justify-between overflow-hidden">
             <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
-              <rect x="0" y="0" width="100" height="100" fill="#05142b" fillOpacity="0.9" />
+              <rect x="0" y="0" width="100" height="100" fill="#05142b" fillOpacity="0.92" />
             </svg>
 
             <div className="relative z-10 flex items-center gap-1 pb-1 border-b border-[#d4af37]/30 mb-1">
@@ -267,7 +270,7 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
           {/* PARTNER / COMPANY DETAILS BOX (Col 6 to 10) */}
           <div className="relative col-span-5 border border-[#d4af37]/75 rounded-lg p-1.5 sm:p-2.5 flex flex-col justify-between overflow-hidden">
             <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
-              <rect x="0" y="0" width="100" height="100" fill="#05142b" fillOpacity="0.9" />
+              <rect x="0" y="0" width="100" height="100" fill="#05142b" fillOpacity="0.92" />
             </svg>
 
             <div className="relative z-10 flex items-center gap-1 pb-1 border-b border-[#d4af37]/30 mb-1">
@@ -280,12 +283,12 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
               </span>
             </div>
 
-            <div className="relative z-10 space-y-0.5 sm:space-y-0.5 text-[8px] sm:text-[9px] md:text-[10px] leading-tight">
+            <div className="relative z-10 space-y-0.5 sm:space-y-1 text-[8px] sm:text-[9.5px] md:text-[10.5px] leading-tight">
               <div>
                 <span className="text-slate-300 font-semibold">Date of Incorporation: </span>
                 <span className="text-white font-bold">{COMPANY_CREDENTIALS.incorporationDate}</span>
               </div>
-              <div className="text-[7px] sm:text-[8px] md:text-[9px] text-[#ffd966] italic leading-tight">
+              <div className="text-[7px] sm:text-[8.5px] md:text-[9.5px] text-[#ffd966] italic leading-tight">
                 (FIFTH day of OCTOBER TWO THOUSAND TWENTY SIX)
               </div>
               <div className="pt-0.5 font-mono">
@@ -306,7 +309,7 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
           {/* PHOTO BOX (Col 11 to 12) */}
           <div className="relative col-span-2 border border-[#d4af37]/75 rounded-lg p-1 sm:p-1.5 flex flex-col items-center justify-center text-center overflow-hidden">
             <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
-              <rect x="0" y="0" width="100" height="100" fill="#05142b" fillOpacity="0.9" />
+              <rect x="0" y="0" width="100" height="100" fill="#05142b" fillOpacity="0.92" />
             </svg>
             <span className="relative z-10 text-[7px] sm:text-[9px] md:text-[10px] font-black uppercase tracking-wider text-[#ffd966] block mb-0.5">
               PHOTO
@@ -329,15 +332,18 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
 
         </div>
 
-        {/* 3. 12 FACILITATION SERVICES INCLUDED GRID */}
-        <div className="relative border border-[#d4af37]/80 rounded-lg p-1.5 sm:p-2 overflow-hidden">
+        {/* 3. 12 FACILITATION SERVICES INCLUDED GRID (3 cols x 4 rows, numbered 1-12, zero truncation in print) */}
+        <div
+          data-card-services="true"
+          className="relative border border-[#d4af37]/80 rounded-lg p-2 sm:p-2.5 overflow-hidden"
+        >
           <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
             <rect x="0" y="0" width="100" height="100" fill="#05142b" fillOpacity="0.94" />
           </svg>
 
-          <div className="relative z-10 flex items-center justify-between pb-1 border-b border-[#d4af37]/40 mb-1">
+          <div className="relative z-10 flex items-center justify-between pb-1.5 border-b border-[#d4af37]/40 mb-1.5">
             <div className="flex items-center gap-1.5">
-              <div className="w-4 h-4 sm:w-5 sm:h-5 text-[#ffd966] flex items-center justify-center">
+              <div className="w-4 h-4 sm:w-5 sm:h-5 text-[#ffd966] flex items-center justify-center shrink-0">
                 <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5 sm:w-4 sm:h-4">
                   <path d="M12 2L10.5 4H13.5L12 2ZM11 5V7.05C8.75 7.42 7.07 9.29 7.07 11.55C7.07 12.83 7.6 13.98 8.47 14.82L9.5 13.79C8.88 13.2 8.5 12.38 8.5 11.5C8.5 9.87 9.81 8.55 11.45 8.5H11.55V10.5H12.45V8.5H12.55C14.19 8.55 15.5 9.87 15.5 11.5C15.5 12.38 15.12 13.2 14.5 13.79L15.53 14.82C16.4 13.98 16.93 12.83 16.93 11.55C16.93 9.29 15.25 7.42 13 7.05V5H11ZM11 11.5H12V22H11V11.5Z" />
                 </svg>
@@ -352,65 +358,29 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
             </span>
           </div>
 
-          <div className="relative z-10 grid grid-cols-4 gap-x-1 sm:gap-x-2 gap-y-0.5 sm:gap-y-1 text-[7px] sm:text-[9px] md:text-[10px] text-slate-200">
-            <div className="flex items-center gap-1 truncate">
-              <Ambulance className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">24x7 Ambulance Facilitation</span>
-            </div>
-            <div className="flex items-center gap-1 truncate">
-              <Stethoscope className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Doctor Appointment Facilitation</span>
-            </div>
-            <div className="flex items-center gap-1 truncate">
-              <Pill className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Pharmacy Facilitation</span>
-            </div>
-            <div className="flex items-center gap-1 truncate">
-              <Building2 className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Hospitalization Support</span>
-            </div>
-
-            <div className="flex items-center gap-1 truncate">
-              <Leaf className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Wellness Support</span>
-            </div>
-            <div className="flex items-center gap-1 truncate">
-              <FlaskConical className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Lab Test Booking Facilitation</span>
-            </div>
-            <div className="flex items-center gap-1 truncate">
-              <Home className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Home Care Services</span>
-            </div>
-            <div className="flex items-center gap-1 truncate">
-              <Activity className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Physiotherapy via MOU</span>
-            </div>
-
-            <div className="flex items-center gap-1 truncate">
-              <UserCheck className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Nursing Assistance via MOU</span>
-            </div>
-            <div className="flex items-center gap-1 truncate">
-              <Bed className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Medical Equipment Facilitation</span>
-            </div>
-            <div className="flex items-center gap-1 truncate">
-              <ClipboardCheck className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Health Checkup Facilitation</span>
-            </div>
-            <div className="flex items-center gap-1 truncate">
-              <PhoneCall className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#ffd966] shrink-0" />
-              <span className="truncate">Telemedicine Support</span>
-            </div>
+          <div
+            data-card-services-grid="true"
+            className="relative z-10 grid grid-cols-3 gap-x-2 sm:gap-x-3 gap-y-1 sm:gap-y-1.5 text-[8px] sm:text-[10px] md:text-[11px] text-slate-100 leading-snug"
+          >
+            {FACILITATION_SERVICES.map((service) => (
+              <div key={service.id} className="flex items-center gap-1 sm:gap-1.5">
+                {getCardServiceIcon(service.icon)}
+                <span className="text-[#ffd966] font-mono font-bold shrink-0">
+                  {service.number}.
+                </span>
+                <span className="font-semibold text-slate-100 whitespace-nowrap">
+                  {service.title}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
 
         {/* 4. FOOTER CONTACT STRIP */}
-        <div className="pt-1">
-          <div className="flex items-center justify-between text-[7.5px] sm:text-[9.5px] md:text-[11px] font-semibold text-slate-200 border-t border-[#d4af37]/40 pt-1">
+        <div className="pt-0.5">
+          <div className="flex items-center justify-between gap-2 text-[7.5px] sm:text-[9.5px] md:text-[11px] font-semibold text-slate-200 border-t border-[#d4af37]/40 pt-1.5">
             <div className="flex items-center gap-1">
-              <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#d4af37]/20 flex items-center justify-center text-[#ffd966]">
+              <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#d4af37]/20 flex items-center justify-center text-[#ffd966] shrink-0">
                 <Phone className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
               </div>
               <span className="text-slate-300">Customer Care:</span>
@@ -418,7 +388,7 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
             </div>
 
             <div className="flex items-center gap-1">
-              <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#d4af37]/20 flex items-center justify-center text-[#ffd966]">
+              <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#d4af37]/20 flex items-center justify-center text-[#ffd966] shrink-0">
                 <Mail className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
               </div>
               <span className="text-slate-300">Email:</span>
@@ -426,7 +396,7 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
             </div>
 
             <div className="flex items-center gap-1">
-              <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#d4af37]/20 flex items-center justify-center text-[#ffd966]">
+              <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#d4af37]/20 flex items-center justify-center text-[#ffd966] shrink-0">
                 <Globe className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
               </div>
               <span className="text-slate-300">Website:</span>
@@ -434,7 +404,7 @@ export const OfficialCompanyCard: React.FC<OfficialCompanyCardProps> = ({
             </div>
           </div>
 
-          <p className="text-[6.5px] sm:text-[7.5px] md:text-[8.5px] text-slate-300 text-center leading-tight mt-1 border-t border-slate-700/60 pt-0.5">
+          <p className="text-[6.5px] sm:text-[7.5px] md:text-[8.5px] text-slate-300 text-center leading-tight mt-1 border-t border-slate-700/60 pt-1">
             Disclaimer: This is facilitation only. Not a Hospital/Lab/Pharmacy/TPA. All services by MOU partners with valid license. No guarantee for bed/claim/cure/loan/visa. Max liability Rs 599. Emergency 102/112. Jurisdiction: Delhi Only.
           </p>
         </div>

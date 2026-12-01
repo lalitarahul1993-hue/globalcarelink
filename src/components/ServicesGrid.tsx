@@ -12,6 +12,7 @@ import {
   Stethoscope,
   ShieldCheck,
   Video,
+  Utensils,
   Search,
   ArrowUpRight,
   Info,
@@ -44,6 +45,7 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({ onSelectServiceForBo
       case 'Stethoscope': return <Stethoscope className={cls} />;
       case 'ShieldCheck': return <ShieldCheck className={cls} />;
       case 'Video': return <Video className={cls} />;
+      case 'Utensils': return <Utensils className={cls} />;
       default: return <Activity className={cls} />;
     }
   };
@@ -61,7 +63,7 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({ onSelectServiceForBo
     { id: 'all', label: 'All 12 Services' },
     { id: 'emergency', label: 'Emergency & Inpatient' },
     { id: 'homecare', label: 'Home Care & Rehab' },
-    { id: 'diagnostic', label: 'Diagnostic & Wellness' },
+    { id: 'diagnostic', label: 'Diagnostic & Checkup' },
     { id: 'consultation', label: 'Doctor & Telemed' },
   ];
 
@@ -139,7 +141,7 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({ onSelectServiceForBo
                   </div>
                   <div className="text-right text-xs text-slate-400">
                     <span className="font-mono font-bold text-sky-300 tabular-nums">
-                      {service.number}
+                      #{service.number}
                     </span>
                     <span className="mx-1.5 text-sky-500/50">·</span>
                     <span className="capitalize text-slate-300">
@@ -150,6 +152,7 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({ onSelectServiceForBo
 
                 {/* Service Title */}
                 <h3 className="text-lg font-bold text-white group-hover:text-sky-200 transition-colors mb-1.5 font-display">
+                  <span className="text-sky-400 font-mono mr-1.5">{service.number}.</span>
                   {service.title}
                 </h3>
 
@@ -244,10 +247,10 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({ onSelectServiceForBo
               </div>
               <div>
                 <span className="text-xs font-mono font-bold text-sky-400">
-                  Service {selectedServiceDetail.number}
+                  Service #{selectedServiceDetail.number}
                 </span>
                 <h3 className="text-xl font-bold text-white font-display">
-                  {selectedServiceDetail.title}
+                  {selectedServiceDetail.number}. {selectedServiceDetail.title}
                 </h3>
               </div>
             </div>

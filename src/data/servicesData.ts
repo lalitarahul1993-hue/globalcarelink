@@ -2,26 +2,9 @@ import { FacilitationService, MemberRecord } from '../types';
 
 export const FACILITATION_SERVICES: FacilitationService[] = [
   {
-    id: 'ambulance',
-    number: '01',
-    title: '24x7 Ambulance Facilitation',
-    category: 'emergency',
-    icon: 'Ambulance',
-    tagline: 'Rapid emergency ambulance dispatch coordination across Delhi NCR',
-    description: 'Immediate coordination with verified private ambulance fleets (Basic & Advanced Cardiac Life Support) to ensure timely hospital transfer during critical emergencies.',
-    facilitationScope: [
-      '24x7 Dedicated Helpline Desk coordination',
-      'BLS (Basic Life Support) & ACLS coordination via licensed operators',
-      'Real-time transit tracking & emergency triage facilitation',
-      'Direct liaison with nearest network emergency reception'
-    ],
-    partnerSLA: 'Immediate escalation within 3-5 minutes of call',
-    mouNotice: 'Facilitation via licensed private ambulance MOU partners only'
-  },
-  {
     id: 'doctor-appointment',
-    number: '02',
-    title: 'Doctor Appointment Facilitation',
+    number: '1',
+    title: 'Doctor Appointment',
     category: 'consultation',
     icon: 'CalendarCheck',
     tagline: 'Priority outpatient consultation scheduling with multi-specialty clinicians',
@@ -36,8 +19,76 @@ export const FACILITATION_SERVICES: FacilitationService[] = [
     mouNotice: 'Facilitation via empanelled hospital and clinic MOU partners only'
   },
   {
+    id: 'lab-test',
+    number: '2',
+    title: 'Lab Test',
+    category: 'diagnostic',
+    icon: 'Microscope',
+    tagline: 'Doorstep blood sample collection & discounted diagnostic panel bookings',
+    description: 'Facilitated bookings at NABL-accredited diagnostic laboratories with free or discounted home sample collection and swift digital report delivery.',
+    facilitationScope: [
+      'Home sample collection dispatch by trained phlebotomists',
+      'MOU partner negotiated rates on Routine & Specialized Pathology',
+      'NABL & CAP certified diagnostic partner laboratory networks',
+      'Automated digital report delivery via WhatsApp & Email'
+    ],
+    partnerSLA: 'Home sample pickup within preferred 2-hour morning window',
+    mouNotice: 'Facilitation via NABL-accredited laboratory MOU partners only'
+  },
+  {
+    id: 'taxi-ambulance',
+    number: '3',
+    title: 'Taxi / Ambulance',
+    category: 'emergency',
+    icon: 'Ambulance',
+    tagline: '24x7 emergency ambulance & medical patient taxi dispatch across Delhi NCR',
+    description: 'Immediate coordination with verified private ambulance fleets (Basic & Advanced Cardiac Life Support) and patient transport taxis for safe, timely hospital transfers.',
+    facilitationScope: [
+      '24x7 Dedicated Helpline Desk coordination for ambulance & medical taxi',
+      'BLS (Basic Life Support) & ACLS coordination via licensed operators',
+      'Non-emergency patient drop & discharge taxi assistance',
+      'Direct liaison with nearest network emergency reception'
+    ],
+    partnerSLA: 'Immediate escalation within 3-5 minutes of call',
+    mouNotice: 'Facilitation via licensed private ambulance & transport MOU partners only'
+  },
+  {
+    id: 'admission-support',
+    number: '4',
+    title: 'Admission Support',
+    category: 'emergency',
+    icon: 'Building2',
+    tagline: 'End-to-end hospital admission guidance, desk facilitation & tariff clarity',
+    description: 'Stress-free assistance during planned or unplanned hospital admissions, including hospital desk guidance, documentation assistance, and coordination with hospital reception.',
+    facilitationScope: [
+      'Bed category options & tariff transparency guidance',
+      'Inpatient admission desk documentation support',
+      'MOU partner preferential admission assistance',
+      'Discharge summary & itemized billing compilation support'
+    ],
+    partnerSLA: 'Dedicated facilitation executive assistance during admission',
+    mouNotice: 'Facilitation via independent private hospital MOU partners only'
+  },
+  {
+    id: 'attendant-food',
+    number: '5',
+    title: 'Attendant Food',
+    category: 'homecare',
+    icon: 'Utensils',
+    tagline: 'Hygienic fresh meal & tiffin coordination for patient attendants at hospitals',
+    description: 'Reliable coordination for clean, freshly prepared home-style meals and tiffin delivery for family members and attendants staying with hospitalized patients.',
+    facilitationScope: [
+      'Scheduled breakfast, lunch & dinner meal delivery coordination',
+      'Hygienic vegetarian & diet-friendly kitchen partner options',
+      'Direct hospital ward / gate drop-off liaison for attendants',
+      'Affordable partner-negotiated daily meal plans'
+    ],
+    partnerSLA: 'Meal delivery coordination within 60-90 minutes of booking',
+    mouNotice: 'Facilitation via FSSAI-registered meal & tiffin MOU partners only'
+  },
+  {
     id: 'pharmacy',
-    number: '03',
+    number: '6',
     title: 'Pharmacy Facilitation',
     category: 'homecare',
     icon: 'Pill',
@@ -53,59 +104,8 @@ export const FACILITATION_SERVICES: FacilitationService[] = [
     mouNotice: 'Facilitation via state-licensed pharmacy MOU partners only'
   },
   {
-    id: 'hospitalization',
-    number: '04',
-    title: 'Hospitalization Support',
-    category: 'emergency',
-    icon: 'Building2',
-    tagline: 'End-to-end admission guidance, desk facilitation & estimated billing transparency',
-    description: 'Stress-free assistance during planned or unplanned hospital admissions, including hospital desk guidance, documentation assistance, and coordination with hospital reception.',
-    facilitationScope: [
-      'Bed category options & tariff transparency guidance',
-      'Inpatient admission desk documentation support',
-      'MOU partner preferential admission assistance',
-      'Discharge summary & itemized billing compilation support'
-    ],
-    partnerSLA: 'Dedicated facilitation executive assistance during admission',
-    mouNotice: 'Facilitation via independent private hospital MOU partners only'
-  },
-  {
-    id: 'wellness',
-    number: '05',
-    title: 'Wellness Support',
-    category: 'diagnostic',
-    icon: 'HeartPulse',
-    tagline: 'Preventative health lifestyle guidance, dietetics & wellness check-ins',
-    description: 'Proactive health support designed to help cardholders maintain vitality through balanced dietary advice, routine vitals tracking, and preventive lifestyle guidance.',
-    facilitationScope: [
-      'Quarterly dietary & lifestyle review scheduling',
-      'Holistic wellness tips & preventive health reminders',
-      'Stress management and mental well-being coordination',
-      'Periodic health score updates for cardholders'
-    ],
-    partnerSLA: 'Scheduled sessions via certified wellness specialists',
-    mouNotice: 'Facilitation via certified wellness counseling MOU partners only'
-  },
-  {
-    id: 'lab-test',
-    number: '06',
-    title: 'Lab Test Booking Facilitation',
-    category: 'diagnostic',
-    icon: 'Microscope',
-    tagline: 'Doorstep blood sample collection & discounted diagnostic panel bookings',
-    description: 'Facilitated bookings at NABL-accredited diagnostic laboratories with free or discounted home sample collection and swift digital report delivery.',
-    facilitationScope: [
-      'Home sample collection dispatch by trained phlebotomists',
-      'MOU partner negotiated rates on Routine & Specialized Pathology',
-      'NABL & CAP certified diagnostic partner laboratory networks',
-      'Automated digital report delivery via WhatsApp & Email'
-    ],
-    partnerSLA: 'Home sample pickup within preferred 2-hour morning window',
-    mouNotice: 'Facilitation via NABL-accredited laboratory MOU partners only'
-  },
-  {
     id: 'home-care',
-    number: '07',
+    number: '7',
     title: 'Home Care Services',
     category: 'homecare',
     icon: 'Home',
@@ -121,26 +121,9 @@ export const FACILITATION_SERVICES: FacilitationService[] = [
     mouNotice: 'Facilitation via registered home healthcare agency MOU partners only'
   },
   {
-    id: 'physiotherapy',
-    number: '08',
-    title: 'Physiotherapy via MOU',
-    category: 'homecare',
-    icon: 'Activity',
-    tagline: 'Certified physical therapists for in-home rehabilitation or clinic visits',
-    description: 'Facilitated access to licensed physical therapists specializing in orthopedic rehabilitation, stroke recovery, sports injury therapy, and geriatric mobility improvement.',
-    facilitationScope: [
-      'Home visit physiotherapy sessions with portable equipment',
-      'Post-orthopedic surgery (Knee/Hip replacement) recovery protocols',
-      'Neurological and stroke rehabilitation regimens',
-      'Special discounted session packages through MOU partners'
-    ],
-    partnerSLA: 'Therapist visit coordination within 24 hours of request',
-    mouNotice: 'Facilitation via licensed physiotherapy clinic MOU partners only'
-  },
-  {
     id: 'nursing-assistance',
-    number: '09',
-    title: 'Nursing Assistance via MOU',
+    number: '8',
+    title: 'Nursing Assistance',
     category: 'homecare',
     icon: 'UserCheck',
     tagline: 'Licensed GNM/B.Sc nurses for clinical home procedures & bedside care',
@@ -155,9 +138,26 @@ export const FACILITATION_SERVICES: FacilitationService[] = [
     mouNotice: 'Facilitation via certified clinical nursing agency MOU partners only'
   },
   {
+    id: 'physiotherapy',
+    number: '9',
+    title: 'Physiotherapy Support',
+    category: 'homecare',
+    icon: 'Activity',
+    tagline: 'Certified physical therapists for in-home rehabilitation or clinic visits',
+    description: 'Facilitated access to licensed physical therapists specializing in orthopedic rehabilitation, stroke recovery, sports injury therapy, and geriatric mobility improvement.',
+    facilitationScope: [
+      'Home visit physiotherapy sessions with portable equipment',
+      'Post-orthopedic surgery (Knee/Hip replacement) recovery protocols',
+      'Neurological and stroke rehabilitation regimens',
+      'Special discounted session packages through MOU partners'
+    ],
+    partnerSLA: 'Therapist visit coordination within 24 hours of request',
+    mouNotice: 'Facilitation via licensed physiotherapy clinic MOU partners only'
+  },
+  {
     id: 'medical-equipment',
     number: '10',
-    title: 'Medical Equipment Facilitation',
+    title: 'Medical Equipment',
     category: 'homecare',
     icon: 'Stethoscope',
     tagline: 'Doorstep rental & purchase facilitation for ICU setups & respiratory equipment',
@@ -174,7 +174,7 @@ export const FACILITATION_SERVICES: FacilitationService[] = [
   {
     id: 'health-checkup',
     number: '11',
-    title: 'Health Checkup Facilitation',
+    title: 'Health Checkup',
     category: 'diagnostic',
     icon: 'ShieldCheck',
     tagline: 'Comprehensive annual preventive health screening packages at network rates',
@@ -217,7 +217,7 @@ export const COMPANY_CREDENTIALS = {
   helpline: '+91 7290835403',
   helplineRaw: '+917290835403',
   email: 'info@globalcarelinkservices.com',
-  website: 'www.globalcarelinkservices.org',
+  website: 'www.globalcarelinkllp.com',
   address: 'B-1/552, GF, Gali No. 21, Kh No. 34/18, Harsh Vihar, North East Delhi - 110093',
   jurisdiction: 'Delhi Only',
   emergencyDirect: '102 / 112',

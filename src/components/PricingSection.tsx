@@ -18,7 +18,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenApplyModal
   const planBenefits = [
     {
       title: 'Full 12 Healthcare Facilitation Services Included',
-      desc: 'Ambulance, Hospitalization, Doctors, Pharmacy, Labs, Nursing, Physio, Medical Equipment & more.'
+      desc: '1. Doctor Appointment, 2. Lab Test, 3. Taxi / Ambulance, 4. Admission Support, 5. Attendant Food, Pharmacy, Home Care, Nursing, Physio & more.'
     },
     {
       title: '24x7 Priority Emergency Desk Coordination',

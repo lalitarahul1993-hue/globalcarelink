@@ -9,6 +9,9 @@ export function printOfficialCard(cardElementId?: string): void {
   document.querySelectorAll('[data-printing-card="true"]').forEach((el) => {
     el.removeAttribute('data-printing-card');
   });
+  document.querySelectorAll('[data-print-ancestor="true"]').forEach((el) => {
+    el.removeAttribute('data-print-ancestor');
+  });
 
   let target: HTMLElement | null = null;
   if (cardElementId) {
@@ -26,11 +29,21 @@ export function printOfficialCard(cardElementId?: string): void {
     return;
   }
 
+  // Mark all ancestor elements so print CSS removes overflow-hidden/backdrop-filter/transform clipping
+  const markedAncestors: HTMLElement[] = [];
+  let parent = target.parentElement;
+  while (parent && parent !== document.body) {
+    parent.setAttribute('data-print-ancestor', 'true');
+    markedAncestors.push(parent);
+    parent = parent.parentElement;
+  }
+
   target.setAttribute('data-printing-card', 'true');
   document.body.classList.add('is-printing-card');
 
   const cleanup = () => {
     target?.removeAttribute('data-printing-card');
+    markedAncestors.forEach((el) => el.removeAttribute('data-print-ancestor'));
     document.body.classList.remove('is-printing-card');
     window.removeEventListener('afterprint', cleanup);
   };

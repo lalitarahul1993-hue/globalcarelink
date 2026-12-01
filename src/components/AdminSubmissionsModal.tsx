@@ -250,7 +250,7 @@ export const AdminSubmissionsModal: React.FC<AdminSubmissionsModalProps> = ({
       agentId: nextId,
       fullName: newAgentForm.fullName.trim(),
       mobile: newAgentForm.mobile.trim(),
-      email: newAgentForm.email.trim() || `${nextId}@globalcarelinkservices.org`,
+      email: newAgentForm.email.trim() || `${nextId}@globalcarelinkllp.com`,
       upiId: newAgentForm.upiId.trim(),
       city: newAgentForm.city.trim(),
       createdAt: new Date().toISOString(),
